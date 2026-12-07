@@ -1,7 +1,6 @@
 <?php
 namespace WallLib\ajax;
 
-use WP_Filesystem_Base;
 use WP_Query;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -794,13 +793,7 @@ class Posts {
 	 * @param int   $post_id     ID of the post to attach images to.
 	 */
 	private function upload_images( $_post_images, $post_id ) {
-		global $wp_filesystem;
-		if ( ! $wp_filesystem instanceof WP_Filesystem_Base ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-
-			$credentials = request_filesystem_credentials( site_url() );
-			WP_Filesystem( $credentials );
-		}
+		$filesystem = UM()->common()->filesystem()::get_wp_filesystem();
 
 		$allowed      = UM()->common()->filesystem()::image_mimes( 'allowed' );
 		$allowed      = apply_filters( $this->wall->prefix . 'wall_allowed_mime_types', $allowed ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- properly prefixed after installation and library init.
@@ -816,7 +809,7 @@ class Posts {
 				}
 				$new_path = wp_normalize_path( $user_basedir . DIRECTORY_SEPARATOR . $filename );
 
-				$move_result = $wp_filesystem->move( $old_path, $new_path, true );
+				$move_result = $filesystem->move( $old_path, $new_path, true );
 				if ( ! $move_result ) {
 					continue;
 				}
@@ -850,7 +843,7 @@ class Posts {
 					$filename = wp_unique_filename( $user_basedir . DIRECTORY_SEPARATOR, $filename ); // Make the file name unique in the (new) upload directory.
 				}
 				$new_path = wp_normalize_path( UM()->common()->filesystem()->get_user_uploads_dir( get_current_user_id() ) . DIRECTORY_SEPARATOR . $filename );
-				$wp_filesystem->move( $old_path, $new_path, true );
+				$filesystem->move( $old_path, $new_path, true );
 			}
 
 			$image_type = wp_check_filetype( $new_path, $allowed );
