@@ -69,8 +69,6 @@ class Rewrite {
 	 * @return bool
 	 */
 	public function download_routing() {
-		global $wp_filesystem;
-
 		do_action( $this->wall->prefix . 'before_download_routing' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- properly prefixed after installation and library init.
 
 		$post_id = get_query_var( 'um_post' );
@@ -126,7 +124,7 @@ class Rewrite {
 			return false;
 		}
 
-		UM()->common()->filesystem()::maybe_init_wp_filesystem();
+		$filesystem = UM()->common()->filesystem()::get_wp_filesystem();
 
 		$size = filesize( $file_path );
 		if ( true === $is_attachment ) {
@@ -152,7 +150,7 @@ class Rewrite {
 			@ob_end_clean();
 		}
 
-		$contents = $wp_filesystem->get_contents( $file_path );
+		$contents = $filesystem->get_contents( $file_path );
 		if ( false === $contents ) {
 			return false;
 		}
