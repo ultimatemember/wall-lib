@@ -805,12 +805,34 @@ class Posts {
 		$allowed      = UM()->common()->filesystem()::image_mimes( 'allowed' );
 		$allowed      = apply_filters( $this->wall->prefix . 'wall_allowed_mime_types', $allowed ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- properly prefixed after installation and library init.
 		$user_basedir = UM()->common()->filesystem()->get_user_uploads_dir( get_current_user_id() );
+		if ( empty( $user_basedir ) ) {
+			return;
+		}
 		if ( is_array( $_post_images ) ) {
 			foreach ( $_post_images as $photo ) {
-				$path       = sanitize_file_name( $photo['path'] );
-				$filename   = sanitize_file_name( $photo['filename'] );
-				$image_type = wp_check_filetype( $path, $allowed ); // Don't need checking empty condition below, because had validation above.
-				$old_path   = wp_normalize_path( UM()->common()->filesystem()->get_file_by_hash( $photo['hash'] ) );
+				if ( ! is_array( $photo ) || empty( $photo['hash'] ) || ! is_string( $photo['hash'] ) ) {
+					continue;
+				}
+
+				$old_path = UM()->common()->filesystem()->get_file_by_hash( $photo['hash'] );
+				if ( empty( $old_path ) || ! file_exists( $old_path ) ) {
+					continue;
+				}
+				$old_path = wp_normalize_path( $old_path );
+
+				$filename = ! empty( $photo['filename'] ) && is_string( $photo['filename'] ) ? $photo['filename'] : wp_basename( $old_path );
+				$filename = sanitize_file_name( wp_unslash( $filename ) );
+
+				// The client sends the file name, so the extension and type are taken from the real file content.
+				// A non-image extension (e.g. `.php`) or content that isn't an allowed image are rejected.
+				$image_type = wp_check_filetype_and_ext( $old_path, $filename, $allowed );
+				if ( empty( $image_type['ext'] ) || empty( $image_type['type'] ) || ! in_array( $image_type['type'], $allowed, true ) ) {
+					continue;
+				}
+				if ( ! empty( $image_type['proper_filename'] ) ) {
+					$filename = sanitize_file_name( $image_type['proper_filename'] );
+				}
+
 				if ( file_exists( $user_basedir . DIRECTORY_SEPARATOR . $filename ) ) {
 					$filename = wp_unique_filename( $user_basedir . DIRECTORY_SEPARATOR, $filename ); // Make the file name unique in the (new) upload directory.
 				}
@@ -843,9 +865,19 @@ class Posts {
 			$photo      = get_post_meta( $post_id, '_photo', true );
 			$photo_data = get_post_meta( $post_id, '_photo_metadata', true );
 			$filename   = $photo;
+			$new_path   = wp_normalize_path( $user_basedir . DIRECTORY_SEPARATOR . $photo );
 			if ( isset( $photo_data['original_name'] ) && '' !== $photo_data['original_name'] ) {
-				$filename = $photo_data['original_name'];
+				$filename = sanitize_file_name( wp_basename( $photo_data['original_name'] ) );
 				$old_path = wp_normalize_path( UM()->common()->filesystem()->get_user_uploads_dir( get_current_user_id() ) . DIRECTORY_SEPARATOR . $photo );
+
+				// Don't rename the file to a stored original name that isn't an allowed image name (e.g. `.php`).
+				$original_type = wp_check_filetype_and_ext( $old_path, $filename, $allowed );
+				if ( empty( $original_type['ext'] ) || empty( $original_type['type'] ) ) {
+					$filename = $photo;
+				} elseif ( ! empty( $original_type['proper_filename'] ) ) {
+					$filename = sanitize_file_name( $original_type['proper_filename'] );
+				}
+
 				if ( file_exists( $user_basedir . DIRECTORY_SEPARATOR . $filename ) ) {
 					$filename = wp_unique_filename( $user_basedir . DIRECTORY_SEPARATOR, $filename ); // Make the file name unique in the (new) upload directory.
 				}
