@@ -626,7 +626,7 @@ jQuery( document ).ready(function () {
 			_wpnonce: nonce
 		};
 		data = wp.hooks.applyFilters(
-			'um_wall_report_data',
+			'um_wall_unreport_data',
 			data,
 			{
 				post_id: post_id,
@@ -812,8 +812,14 @@ jQuery( document ).ready(function () {
 		let nonce = btn.attr('data-wpnonce');
 		let header = btn.attr('data-header');
 
+		let action = wp.hooks.applyFilters(
+			'um_wall_get_comment_likes_action',
+			'um_wall_get_comment_likes',
+			btn
+		);
+
 		if ( parseInt( btn.find('.um-wall-comment-likes-count .um-badge').html() ) > 0 ) {
-			wp.ajax.send('um_wall_get_comment_likes', {
+			wp.ajax.send( action, {
 				data: {
 					comment_id: comment_id,
 					_wpnonce: nonce
@@ -1100,7 +1106,7 @@ jQuery( document ).ready(function () {
 			'um_wall_load_more_comments'
 		);
 
-		wp.ajax.send( 'um_wall_load_more_comments', {
+		wp.ajax.send( action, {
 			data: {
 				post_id: post_id,
 				offset: offset,
