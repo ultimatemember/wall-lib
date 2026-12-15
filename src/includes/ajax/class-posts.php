@@ -230,11 +230,18 @@ class Posts {
 			if ( ! empty( $_POST['deleted_attachments'] ) ) {
 				$deleted_ids = explode( ',', sanitize_text_field( wp_unslash( $_POST['deleted_attachments'] ) ) );
 
-				foreach ( $deleted_ids as $id ) {
-					$attachment_id = absint( $id );
-					if ( $attachment_id > 0 ) {
-						wp_delete_attachment( $attachment_id, true );
+				foreach ( array_unique( array_map( 'absint', $deleted_ids ) ) as $attachment_id ) {
+					if ( ! $attachment_id ) {
+						continue;
 					}
+
+					// Delete only the attachments that belong to the edited wall post.
+					$attachment = get_post( $attachment_id );
+					if ( ! $attachment || 'attachment' !== $attachment->post_type || $post_id !== absint( $attachment->post_parent ) ) {
+						continue;
+					}
+
+					wp_delete_attachment( $attachment_id, true );
 				}
 			}
 
