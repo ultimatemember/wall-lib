@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class Post
+ * Class Posts
  *
  * @package WallLib\ajax
  */
@@ -17,7 +17,7 @@ class Posts {
 	private $wall;
 
 	/**
-	 * Post constructor.
+	 * Posts constructor.
 	 */
 	public function __construct( $wall ) {
 		$this->wall = $wall;
@@ -94,7 +94,7 @@ class Posts {
 	}
 
 	/**
-	 * Add a new wall post
+	 * Get the wall post edit form
 	 */
 	public function ajax_get_wall_post() {
 		// phpcs:disable WordPress.Security.NonceVerification
@@ -272,10 +272,9 @@ class Posts {
 		 * @param {string}  $output   output content.
 		 *
 		 * @example <caption>Change post content on AJAX.</caption>
-		 * function my_um_wall_ajax_publish_output( $url, $content ) {
+		 * function my_um_wall_ajax_publish_output( $output ) {
 		 *     // your code here
-		 *    $output['post_content'] = 'post content';
-		 *    return $output;
+		 *     return $output;
 		 * }
 		 * add_filter( 'um_wall_ajax_publish_output', 'my_um_wall_ajax_publish_output' );
 		 */
@@ -349,7 +348,7 @@ class Posts {
 		$args    = apply_filters( $this->wall->prefix . 'insert_post_args', $args ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- properly prefixed after installation and library init.
 		$post_id = wp_insert_post( $args );
 		if ( empty( $post_id ) || is_wp_error( $post_id ) ) {
-			wp_send_json_error( array( 'message' => __( 'Something went wrong with post store.', $this->wall->textdomain ) ) ); // phpcs:ignore WordPress.WP.I18n
+			wp_send_json_error( array( 'message' => __( 'Something went wrong while saving the post.', $this->wall->textdomain ) ) ); // phpcs:ignore WordPress.WP.I18n
 		} else {
 			if ( '' !== $orig_content ) {
 				// Apply hashtags for the post.
@@ -410,7 +409,7 @@ class Posts {
 		$post_id = wp_update_post( $args );
 
 		if ( empty( $post_id ) || is_wp_error( $post_id ) ) {
-			wp_send_json_error( array( 'message' => __( 'Something went wrong with post store.', $this->wall->textdomain ) ) ); // phpcs:ignore WordPress.WP.I18n
+			wp_send_json_error( array( 'message' => __( 'Something went wrong while saving the post.', $this->wall->textdomain ) ) ); // phpcs:ignore WordPress.WP.I18n
 		} else {
 			if ( $old_data->post_meta['_original_content'][0] !== $orig_content ) {
 				$this->wall->common()->posts()->hashtagit( $post_id, $orig_content ); // Update hashtags for the post.
@@ -746,9 +745,8 @@ class Posts {
 				continue;
 			}
 			if ( '..' === $seg ) {
-				array_pop( $parts ); {
-					continue;
-				}
+				array_pop( $parts );
+				continue;
 			}
 			$parts[] = $seg;
 		}
@@ -776,7 +774,7 @@ class Posts {
 		 * \p{Sm} matches any math symbol,
 		 * :/?#=@%\.& includes the characters :, ., /, =, &, ?, %, which commonly appear in URLs.
 		 */
-		preg_match_all( '~[\p{L}\p{N}\p{Pd}\p{Pc}\p{Pd}\p{Sm}:/?#=@%\.&]+~u', $string, $matches, PREG_OFFSET_CAPTURE );
+		preg_match_all( '~[\p{L}\p{N}\p{Pd}\p{Pc}\p{Sm}:/?#=@%\.&]+~u', $string, $matches, PREG_OFFSET_CAPTURE );
 
 		$str_words = array();
 		foreach ( $matches[0] as $match ) {

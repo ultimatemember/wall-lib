@@ -158,7 +158,7 @@ class User {
 	/**
 	 * Check if user can view comment likes
 	 *
-	 * @param int|null $post_id
+	 * @param int|null $comment_id
 	 * @param int|null $user_id
 	 *
 	 * @return bool
@@ -260,7 +260,7 @@ class User {
 	}
 
 	/**
-	 * @param int $post_id
+	 * @param int $comment_id
 	 *
 	 * @return bool
 	 */

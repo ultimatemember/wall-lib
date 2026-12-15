@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class Post
+ * Class Comments
  *
  * @package WallLib\common
  */
@@ -17,7 +17,7 @@ class Comments {
 	private $wall;
 
 	/**
-	 * Post constructor.
+	 * Comments constructor.
 	 */
 	public function __construct( $wall ) {
 		$this->wall = $wall;
@@ -234,9 +234,12 @@ class Comments {
 	/**
 	 * Get comments
 	 *
-	 * @param int $post_id
+	 * @param int    $post_id
+	 * @param int    $comm_num
+	 * @param string $order_comment
+	 * @param int    $offset
 	 *
-	 * @return int
+	 * @return \WP_Comment[]
 	 */
 	public function get_comments( $post_id, $comm_num, $order_comment, $offset = 0 ) {
 		$in_users = array();
@@ -318,10 +321,13 @@ class Comments {
 	/**
 	 * Get replies
 	 *
-	 * @param int $post_id
-	 * @param int $comment_id
+	 * @param int    $post_id
+	 * @param int    $comment_id
+	 * @param int    $comm_num
+	 * @param string $order_comment
+	 * @param int    $offset
 	 *
-	 * @return int
+	 * @return \WP_Comment[]
 	 */
 	public function get_replies( $post_id, $comment_id, $comm_num, $order_comment, $offset = 0 ) {
 		$in_users = array();

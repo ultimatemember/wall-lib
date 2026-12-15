@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class Post
+ * Class Posts
  *
  * @package WallLib\admin
  */
@@ -15,7 +15,7 @@ class Posts {
 	private $wall;
 
 	/**
-	 * Post constructor.
+	 * Posts constructor.
 	 */
 	public function __construct( $wall ) {
 		$this->wall = $wall;

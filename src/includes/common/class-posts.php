@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class Post
+ * Class Posts
  *
  * @package WallLib\common
  */
@@ -35,7 +35,7 @@ class Posts {
 	private $global_actions;
 
 	/**
-	 * Post constructor.
+	 * Posts constructor.
 	 */
 	public function __construct( $wall ) {
 		$this->wall = $wall;
@@ -259,11 +259,11 @@ class Posts {
 	 *
 	 * @return string
 	 */
-	public function get_download_link( $post_id, $author_id, $iamge_url = '', $attachment_id = 0 ) {
-		if ( empty( $iamge_url ) ) {
+	public function get_download_link( $post_id, $author_id, $image_url = '', $attachment_id = 0 ) {
+		if ( empty( $image_url ) ) {
 			$uri = get_post_meta( $post_id, '_photo', true );
 		} else {
-			$uri = $iamge_url;
+			$uri = $image_url;
 		}
 
 		if ( ! $uri ) {
@@ -285,13 +285,13 @@ class Posts {
 
 		$action = apply_filters( $this->wall->prefix . 'download_action', '' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- properly prefixed after installation and library init.
 		if ( UM()->is_permalinks ) {
-			if ( '' !== $iamge_url ) {
+			if ( '' !== $image_url ) {
 				$url = home_url( "/{$action}/{$post_id}/{$author_id}/{$nonce}/{$attachment_id}.{$filetype['ext']}" );
 			} else {
 				$url = home_url( "/{$action}/{$post_id}/{$author_id}/{$nonce}/{$filetime}.{$filetype['ext']}" );
 			}
 		} else {
-			if ( '' !== $iamge_url ) {
+			if ( '' !== $image_url ) {
 				$url = add_query_arg(
 					array(
 						'um_action'        => $action,

@@ -315,7 +315,7 @@ class Comments {
 			wp_send_json_error(
 				wp_kses(
 					UM()->frontend()::layouts()::alert(
-						esc_html__( 'You can\'t comment this post.', $this->wall->textdomain ), // phpcs:ignore WordPress.WP.I18n
+						esc_html__( 'You can\'t comment on this post.', $this->wall->textdomain ), // phpcs:ignore WordPress.WP.I18n
 						array(
 							'type'      => 'error',
 							'underline' => false,
@@ -399,7 +399,7 @@ class Comments {
 			wp_send_json_error(
 				wp_kses(
 					UM()->frontend()::layouts()::alert(
-						esc_html__( 'Something went wrong with comment store', $this->wall->textdomain ), // phpcs:ignore WordPress.WP.I18n
+						esc_html__( 'Something went wrong while saving the comment.', $this->wall->textdomain ), // phpcs:ignore WordPress.WP.I18n
 						array(
 							'type'      => 'error',
 							'underline' => false,

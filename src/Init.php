@@ -10,56 +10,56 @@ class Init {
 	/**
 	 * Plugin url
 	 *
-	 * @param string
+	 * @var string
 	 */
 	public $plugin_url;
 
 	/**
 	 * Plugin version
 	 *
-	 * @param string
+	 * @var string
 	 */
 	public $plugin_version;
 
 	/**
 	 * Plugin path
 	 *
-	 * @param string
+	 * @var string
 	 */
 	public $plugin_path;
 
 	/**
 	 * Plugin basename
 	 *
-	 * @param string
+	 * @var string
 	 */
 	public $plugin_basename;
 
 	/**
 	 * Plugin prefix
 	 *
-	 * @param string
+	 * @var string
 	 */
 	public $prefix;
 
 	/**
 	 * Plugin prefix
 	 *
-	 * @param string
+	 * @var string
 	 */
 	public $plugin_prefix;
 
 	/**
 	 * Plugin text domain
 	 *
-	 * @param string
+	 * @var string
 	 */
 	public $textdomain;
 
 	/**
 	 * Plugin classes
 	 *
-	 * @param array
+	 * @var array
 	 */
 	public $classes = array();
 
@@ -76,14 +76,14 @@ class Init {
 	/**
 	 * namespace
 	 *
-	 * @param string
+	 * @var string
 	 */
 	public $namespace = __NAMESPACE__;
 
 	/**
 	 * WallLib constructor.
 	 *
-	 * @param string $file
+	 * @param array $data Wall configuration.
 	 */
 	public function __construct( $data ) {
 		spl_autoload_register( array( $this, 'wall__autoloader' ) );

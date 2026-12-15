@@ -7,7 +7,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Class Enqueue
- * @package WallLib\core
+ *
+ * @package WallLib\frontend
  */
 class Enqueue {
 

@@ -53,7 +53,7 @@ class Mentions {
 					return false;
 				}
 				$user_id = absint( $v['user_id'] );
-				// Avoid mention yourself.
+				// Avoid mentioning yourself.
 				if ( $current_user === $user_id ) {
 					return false;
 				}

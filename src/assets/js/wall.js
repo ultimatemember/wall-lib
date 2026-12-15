@@ -224,7 +224,7 @@ jQuery( document ).ready(function () {
 	});
 
 	/* Detect change in textarea content */
-	jQuery( document.body ).on( 'input properychange', '.um-wall-comment-textarea, .um-wall-reply-textarea', function() {
+	jQuery( document.body ).on( 'input propertychange', '.um-wall-comment-textarea, .um-wall-reply-textarea', function() {
 		let form = jQuery( this ).parents( '.um-activity-comment-info' );
 		let button = form.find('.um-wall-edit-comment-save');
 		if ( jQuery( this ).val() !== jQuery( this ).text() ) {
@@ -608,7 +608,8 @@ jQuery( document ).ready(function () {
 	jQuery( document.body ).on('click', '.um-wall-report.flagged', function() {
 		let el = jQuery(this);
 		let post_id = el.attr('data-post_id');
-		let nonce = el.attr('data-unrepost_nonce');
+		// `data-unrepost_nonce` is the legacy attribute name, kept for templates that weren't updated yet.
+		let nonce = el.attr('data-unreport_nonce') || el.attr('data-unrepost_nonce');
 		let widget = jQuery(this).parents('.um-wall-widget');
 		let loader = jQuery('#postid-' + post_id).find('.um-wall-post-loader');
 
@@ -798,10 +799,9 @@ jQuery( document ).ready(function () {
 		}
 	});
 
-	/* Reply to comment */
+	/* Toggle comment edit mode */
 	jQuery( document ).on( 'click', '.um-wall-edit-comment, .um-wall-edit-comment-cancel', function(e) {
 		let wrap = jQuery(this).parents('.um-wall-commentl');
-		console.log(wrap)
 		wrap.find('.um-wall-comment-text, .um-wall-comment-edit, .um-wall-delete-comment, .um-wall-editc .um-wall-edit-comment, .um-wall-editc .um-wall-edit-comment-cancel').umToggle();
 	});
 
@@ -1066,7 +1066,6 @@ jQuery( document ).ready(function () {
 		if ( wrap.find('.um-wall-original-comment-info .um-wall-reply-form').length === 0 ) {
 			let comment_id = wrap.attr('data-comment_id');
 			let reply_form = btn.parents('.um-wall-comments').find('.um-wall-reply-form-wrap .um-wall-reply-form').clone();
-			// let reply_to = wrap.find('.um-avatar').attr('data-user_id');
 			let reply_to = wrap.attr('data-comment_id');
 
 			reply_form.find('.um-wall-comment-post').attr('data-comment_id', comment_id).attr('data-reply_to', reply_to);
@@ -1358,7 +1357,6 @@ jQuery( document ).ready(function () {
 
 		activeEditor = editor;
 		const $toolbar = getToolbarForEditor(editor);
-		// console.log('Syncing toolbar for editor', editor, 'toolbar:', $toolbar);
 		if (!sel.isCollapsed) {
 			setBtn($toolbar, 'bold', !!document.queryCommandState('bold'));
 			setBtn($toolbar, 'italic', !!document.queryCommandState('italic'));
@@ -1511,7 +1509,7 @@ function um_wall_ajax_request() {
 			},
 			error: function (e) {
 				wall.html(e.message);
-				console.log('UM  Error', e);
+				console.log('UM Error', e);
 			}
 		});
 	}
