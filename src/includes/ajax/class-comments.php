@@ -382,7 +382,7 @@ class Comments {
 			'user_id'              => get_current_user_id(),
 			'comment_approved'     => 1,
 			'comment_author_IP'    => um_user_ip(),
-			'comment_type'         => 'um-social-activity',
+			'comment_type'         => $this->wall->comment_type,
 		);
 
 		$comment_parent = ! empty( $_POST['reply_to'] ) ? absint( $_POST['reply_to'] ) : 0;

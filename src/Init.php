@@ -74,6 +74,13 @@ class Init {
 	public $hashtag = '';
 
 	/**
+	 * Comment type of the wall comments.
+	 *
+	 * @var string
+	 */
+	public $comment_type = 'um-social-activity';
+
+	/**
 	 * namespace
 	 *
 	 * @var string
@@ -100,6 +107,10 @@ class Init {
 		$this->post_type       = $data['post_type'];
 		$this->hashtag         = $data['hashtag'];
 		$this->classes         = $data['classes'];
+
+		if ( ! empty( $data['comment_type'] ) ) {
+			$this->comment_type = $data['comment_type'];
+		}
 
 		$this->includes();
 	}
