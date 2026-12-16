@@ -429,7 +429,7 @@ class Comments {
 				do_action( $this->wall->prefix . 'after_wall_comment_published', $commentid, $comment_parent, $post_id, get_current_user_id() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- properly prefixed after installation and library init.
 			}
 
-			$comment_count = get_post_meta( $post_id, '_comments', true );
+			$comment_count = absint( get_post_meta( $post_id, '_comments', true ) );
 			update_post_meta( $post_id, '_comments', $comment_count + 1 );
 			update_comment_meta( $commentid, 'orig_content', wp_slash( $orig_content ) );
 			update_comment_meta( $commentid, '_um_comment_version', $this->wall->plugin_version );
