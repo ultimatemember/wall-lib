@@ -1071,21 +1071,22 @@ class Posts {
 			$users_reported = array();
 		}
 
+		// Count each user's report only once.
 		if ( ! isset( $users_reported[ $user_id ] ) ) {
 			$users_reported[ $user_id ] = current_time( 'timestamp' );
 			update_post_meta( $post_id, '_reported_by', $users_reported );
+
+			if ( ! get_post_meta( $post_id, '_reported', true ) ) {
+				$option = $this->wall->prefix . 'flagged';
+				$count  = absint( get_option( $option ) );
+				update_option( $option, $count + 1 );
+			}
+
+			$new_r = absint( get_post_meta( $post_id, '_reported', true ) );
+			update_post_meta( $post_id, '_reported', $new_r + 1 );
+
+			do_action( $this->wall->prefix . 'wall_after_post_reported', $post_id, $user_id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- properly prefixed after installation and library init.
 		}
-
-		if ( ! get_post_meta( $post_id, '_reported', true ) ) {
-			$option = $this->wall->prefix . 'flagged';
-			$count  = absint( get_option( $option ) );
-			update_option( $option, $count + 1 );
-		}
-
-		$new_r = absint( get_post_meta( $post_id, '_reported', true ) );
-		update_post_meta( $post_id, '_reported', $new_r + 1 );
-
-		do_action( $this->wall->prefix . 'wall_after_post_reported', $post_id, $user_id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- properly prefixed after installation and library init.
 
 		$flag = UM()->frontend()::layouts()::badge(
 			__( 'Reported', $this->wall->textdomain ), // phpcs:ignore WordPress.WP.I18n
@@ -1119,9 +1120,13 @@ class Posts {
 		do_action( $this->wall->prefix . 'before_wall_post_unreport', $post_id, $user_id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- properly prefixed after installation and library init.
 
 		$users_reported = get_post_meta( $post_id, '_reported_by', true );
-		if ( is_array( $users_reported ) && isset( $users_reported[ $user_id ] ) ) {
-			unset( $users_reported[ $user_id ] );
+
+		// Only a user who reported the post can cancel the report, and only once.
+		if ( ! is_array( $users_reported ) || ! isset( $users_reported[ $user_id ] ) ) {
+			wp_send_json_success( 'success' );
 		}
+
+		unset( $users_reported[ $user_id ] );
 
 		if ( empty( $users_reported ) ) {
 			delete_post_meta( $post_id, '_reported_by' );
