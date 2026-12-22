@@ -529,15 +529,13 @@ class Posts {
 							$esc_url        = esc_url( $m[0] );
 							$figure_classes = esc_attr( implode( ' ', $figure_classes ) );
 							$inner_classes  = esc_attr( implode( ' ', $inner_classes ) );
-							// phpcs:disable PluginCheck.CodeAnalysis.Heredoc.NotAllowed -- don't change this line, otherwise oembed doesn't work =).
-							return <<<BLOCK
-							<!-- wp:embed {$block_json} --><figure class="{$figure_classes}">
-								<div class="{$inner_classes}">
-									{$esc_url}
-								</div>
-							</figure><!-- /wp:embed -->
-							BLOCK;
-							// phpcs:enable PluginCheck.CodeAnalysis.Heredoc.NotAllowed -- don't change this line, otherwise oembed doesn't work =).
+							// Keep the URL on its own line, otherwise oembed doesn't work.
+							// Don't use a heredoc with an indented closing marker here: it's a parse error on PHP < 7.3.
+							return '<!-- wp:embed ' . $block_json . ' --><figure class="' . $figure_classes . '">' . "\n" .
+								"\t" . '<div class="' . $inner_classes . '">' . "\n" .
+								"\t\t" . $esc_url . "\n" .
+								"\t" . '</div>' . "\n" .
+								'</figure><!-- /wp:embed -->';
 						}
 					}
 				}
