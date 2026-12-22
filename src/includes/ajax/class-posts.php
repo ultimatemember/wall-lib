@@ -453,7 +453,8 @@ class Posts {
 	 * @return string converted content
 	 */
 	public function prepare_post_content( $safe_content ) {
-		$converted_content = $this->handle_links( $safe_content ); // generate wp blocks with a figure tags
+		$converted_content = $this->wall->common()->posts()->neutralize_user_content( $safe_content, false ); // user's shortcodes and blocks are text.
+		$converted_content = $this->handle_links( $converted_content ); // generate wp blocks with a figure tags
 		$converted_content = UM()->shortcodes()->emotize( $converted_content, false ); // UM legacy emoji convert from the predefined list of emoji.
 
 		return $converted_content;
