@@ -21,6 +21,27 @@ class Comments {
 	 */
 	public function __construct( $wall ) {
 		$this->wall = $wall;
+		add_filter( 'comment_feed_where', array( &$this, 'exclude_from_comment_feed' ) );
+	}
+
+	/**
+	 * Exclude the comments of the wall posts from the comments feeds of the site.
+	 *
+	 * These feeds don't know about the wall or group privacy. Checks the post type, not the comment type, so the
+	 * comments of any type are excluded. The subquery is used because the feed query of a single post doesn't join the
+	 * posts table.
+	 *
+	 * @param string $where The WHERE clause of the comments feed query.
+	 *
+	 * @return string
+	 */
+	public function exclude_from_comment_feed( $where ) {
+		global $wpdb;
+
+		return $where . $wpdb->prepare(
+			" AND {$wpdb->comments}.comment_post_ID NOT IN ( SELECT um_wall_p.ID FROM {$wpdb->posts} AS um_wall_p WHERE um_wall_p.post_type = %s )",
+			$this->wall->post_type
+		);
 	}
 
 	/**
